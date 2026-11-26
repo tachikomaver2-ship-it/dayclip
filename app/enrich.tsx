@@ -13,14 +13,14 @@ import {
   Title,
 } from '@/src/components/ui';
 import { useProject } from '@/src/store/ProjectContext';
-import { colors, spacing } from '@/src/theme/colors';
+import { colors, fonts, spacing } from '@/src/theme/colors';
 
 export default function EnrichScreen() {
   const { project, updateClipCity } = useProject();
 
   if (project.clips.length === 0) {
     return (
-      <Screen>
+      <Screen ambient>
         <Title>还没有素材</Title>
         <Subtitle>请先导入相册或演示素材。</Subtitle>
         <PrimaryButton label="去导入" onPress={() => router.replace('/import')} />
@@ -29,31 +29,29 @@ export default function EnrichScreen() {
   }
 
   return (
-    <Screen>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <Title>素材理解</Title>
+    <Screen ambient>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <Title>读懂这些片段</Title>
         <Subtitle>
-          已自动完成：日期排序 · 城市反查 · 视觉内容 API 打标（无密钥时回退启发式）。可手动修正城市。
+          已排好日期、反查城市，并用视觉 API 打标（无密钥时用启发式）。地名可改。
         </Subtitle>
 
         {project.clips.map((clip, index) => (
           <Card key={clip.id}>
-            <Text style={styles.clipTitle}>
-              #{index + 1} {clip.title}
-            </Text>
-            <Muted>
-              {clip.mediaType === 'video' ? '视频' : '照片'}
-              {clip.durationSec ? ` · ${clip.durationSec.toFixed(0)}s` : ''}
-            </Muted>
-            <View style={styles.row}>
-              <Text style={styles.meta}>日期</Text>
-              <Text style={styles.value}>{clip.capturedAt.slice(0, 10)}</Text>
+            <View style={styles.head}>
+              <Text style={styles.index}>{String(index + 1).padStart(2, '0')}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.clipTitle}>{clip.title}</Text>
+                <Muted>
+                  {clip.mediaType === 'video' ? '视频' : '照片'}
+                  {clip.durationSec ? ` · ${clip.durationSec.toFixed(0)}s` : ''}
+                  {' · '}
+                  {clip.capturedAt.slice(0, 10)}
+                </Muted>
+              </View>
             </View>
-            <View style={styles.row}>
-              <Text style={styles.meta}>内容</Text>
-              <Text style={styles.value}>{clip.contentSummary}</Text>
-            </View>
-            <Text style={[styles.meta, { marginTop: 8 }]}>地点</Text>
+            <Text style={styles.tag}>{clip.contentSummary}</Text>
+            <Text style={styles.fieldLabel}>地点</Text>
             <Field
               value={clip.cityLabel}
               onChangeText={(text) => updateClipCity(clip.id, text)}
@@ -65,7 +63,7 @@ export default function EnrichScreen() {
 
       <FooterBar>
         <PrimaryButton label="选择风格" onPress={() => router.push('/style')} />
-        <SecondaryButton label="返回导入" onPress={() => router.back()} />
+        <SecondaryButton label="返回" onPress={() => router.back()} />
       </FooterBar>
     </Screen>
   );
@@ -73,22 +71,33 @@ export default function EnrichScreen() {
 
 const styles = StyleSheet.create({
   scroll: { paddingBottom: spacing.lg },
+  head: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  index: {
+    color: colors.accent,
+    fontFamily: fonts.display,
+    fontSize: 22,
+    width: 36,
+  },
   clipTitle: {
     color: colors.text,
+    fontFamily: fonts.bodySemi,
     fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 4,
-  },
-  row: {
-    marginTop: 8,
-  },
-  meta: {
-    color: colors.textMuted,
-    fontSize: 12,
     marginBottom: 2,
   },
-  value: {
-    color: colors.textSecondary,
-    fontSize: 14,
+  tag: {
+    color: colors.sea,
+    fontFamily: fonts.bodyMedium,
+    fontSize: 13,
+    marginBottom: spacing.sm,
+  },
+  fieldLabel: {
+    color: colors.textMuted,
+    fontFamily: fonts.body,
+    fontSize: 12,
+    marginBottom: 6,
   },
 });

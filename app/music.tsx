@@ -13,7 +13,7 @@ import {
   Title,
 } from '@/src/components/ui';
 import { useProject } from '@/src/store/ProjectContext';
-import { colors, spacing } from '@/src/theme/colors';
+import { colors, fonts, spacing } from '@/src/theme/colors';
 
 export default function MusicScreen() {
   const {
@@ -32,16 +32,15 @@ export default function MusicScreen() {
   );
 
   return (
-    <Screen>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <Title>AI 配乐</Title>
+    <Screen ambient>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <Title>旅途配乐</Title>
         <Subtitle>
-          根据城市氛围 + 内容标签 + 风格生成提示词，经 DayClip API 调用 Replicate
-          MusicGen（未配置 token 时自动回退 mock）。
+          按城市、画面标签与风格写提示词，再经 MusicGen（无 token 时回退占位曲）。
         </Subtitle>
 
-        <Card>
-          <Text style={styles.label}>自动提示词</Text>
+        <Card tone="quiet">
+          <Text style={styles.label}>提示词</Text>
           <Muted>{project.musicPrompt || '生成中…'}</Muted>
         </Card>
 
@@ -61,7 +60,7 @@ export default function MusicScreen() {
 
       <FooterBar>
         <SecondaryButton
-          label={isGeneratingMusic ? '生成中…' : '重新生成 3 条'}
+          label={isGeneratingMusic ? '生成中…' : '再生成 3 条'}
           onPress={() => void regenerateMusic()}
           disabled={isGeneratingMusic}
         />
@@ -80,13 +79,13 @@ const styles = StyleSheet.create({
   scroll: { paddingBottom: spacing.lg },
   label: {
     color: colors.text,
-    fontWeight: '600',
+    fontFamily: fonts.bodySemi,
     marginBottom: 4,
   },
   name: {
     color: colors.text,
+    fontFamily: fonts.bodySemi,
     fontSize: 16,
-    fontWeight: '600',
     marginBottom: 4,
   },
 });

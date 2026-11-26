@@ -36,6 +36,7 @@ mkdirSync(TMP, { recursive: true });
 mkdirSync(RENDERS, { recursive: true });
 
 const app = express();
+app.set('trust proxy', 1);
 app.use(cors());
 app.use(express.json({ limit: '25mb' }));
 app.use('/renders', express.static(RENDERS));
@@ -283,7 +284,9 @@ app.post('/v1/render', upload.array('files', 24), async (req, res) => {
     const outPath = path.join(RENDERS, outName);
     await mixBgm(concatPath, musicPath, outPath, watermark);
 
-    const base = `${req.protocol}://${req.get('host')}`;
+    const proto = String(req.get('x-forwarded-proto') || req.protocol || 'http').split(',')[0].trim();
+    const host = req.get('x-forwarded-host') || req.get('host');
+    const base = `${proto}://${host}`;
     res.json({
       ok: true,
       message: watermark ? '已生成含水印成片' : '已生成无水印成片',

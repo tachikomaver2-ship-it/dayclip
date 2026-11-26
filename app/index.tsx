@@ -1,79 +1,97 @@
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
+  BrandMark,
   Card,
+  FadeIn,
+  FilmFrame,
   Muted,
   PrimaryButton,
   Screen,
   SecondaryButton,
-  Subtitle,
-  Title,
 } from '@/src/components/ui';
 import { useProject } from '@/src/store/ProjectContext';
-import { colors, spacing } from '@/src/theme/colors';
+import { colors, fonts, spacing } from '@/src/theme/colors';
 
 export default function HomeScreen() {
+  const insets = useSafeAreaInsets();
   const { project, subscription, resetProject } = useProject();
   const hasDraft = project.clips.length > 0;
 
   return (
-    <Screen>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <View style={styles.hero}>
-          <Text style={styles.brand}>日迹 DayClip</Text>
-          <Title>把一天的碎片，自动剪成片</Title>
-          <Subtitle>
-            日期排序 · 城市定位 · 内容理解 · AI 配乐 · 风格特效
-          </Subtitle>
-        </View>
+    <Screen ambient>
+      <ScrollView
+        contentContainerStyle={[
+          styles.scroll,
+          { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.xl },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <FadeIn>
+          <BrandMark size="lg" />
+        </FadeIn>
 
-        <Card>
-          <Text style={styles.cardTitle}>当前订阅</Text>
-          <Muted>
-            {subscription.plan === 'free'
-              ? `免费版 · 本月导出 ${subscription.exportsUsedThisMonth}/${subscription.exportQuota}`
-              : `Pro · ${subscription.plan}`}
-          </Muted>
-        </Card>
-
-        {hasDraft ? (
-          <Card
-            onPress={() => router.push('/enrich')}
-            selected
-          >
-            <Text style={styles.cardTitle}>{project.name}</Text>
+        <FadeIn delay={80}>
+          <FilmFrame height={240}>
+            <Text style={styles.frameBadge}>竖屏成片 · 9:16</Text>
+            <View>
+              <Text style={styles.heroLine}>把一天的碎片</Text>
+              <Text style={styles.heroLineAccent}>自动剪成片</Text>
+            </View>
             <Muted>
-              {project.clips.length} 段素材 · {project.styleId} ·{' '}
-              {project.musicId ? '已配乐' : '未配乐'}
+              日期 · 城市 · 画面 · 配乐，一次走完
             </Muted>
-          </Card>
-        ) : (
-          <Card>
-            <Text style={styles.cardTitle}>还没有草稿</Text>
-            <Muted>从相册导入一天的照片/视频，开始自动成片。</Muted>
-          </Card>
-        )}
+          </FilmFrame>
+        </FadeIn>
 
-        <View style={styles.actions}>
-          <PrimaryButton
-            label="新建成片"
-            onPress={() => {
-              resetProject();
-              router.push('/import');
-            }}
-          />
+        <FadeIn delay={140}>
+          <View style={styles.metaRow}>
+            <Text style={styles.metaKey}>订阅</Text>
+            <Text style={styles.metaVal}>
+              {subscription.plan === 'free'
+                ? `免费 · 导出 ${subscription.exportsUsedThisMonth}/${subscription.exportQuota}`
+                : `Pro · ${subscription.plan}`}
+            </Text>
+          </View>
+
           {hasDraft ? (
-            <SecondaryButton
-              label="继续当前草稿"
-              onPress={() => router.push('/enrich')}
+            <Card tone="accent" onPress={() => router.push('/enrich')}>
+              <Text style={styles.draftName}>{project.name}</Text>
+              <Muted>
+                {project.clips.length} 段 · {project.musicId ? '已配乐' : '待配乐'}
+              </Muted>
+            </Card>
+          ) : (
+            <Card tone="quiet">
+              <Text style={styles.draftName}>还没有草稿</Text>
+              <Muted>导入一天的照片或视频，开始自动成片。</Muted>
+            </Card>
+          )}
+        </FadeIn>
+
+        <FadeIn delay={200}>
+          <View style={styles.actions}>
+            <PrimaryButton
+              label="新建成片"
+              onPress={() => {
+                resetProject();
+                router.push('/import');
+              }}
             />
-          ) : null}
-          <SecondaryButton
-            label="查看订阅方案"
-            onPress={() => router.push('/paywall')}
-          />
-        </View>
+            {hasDraft ? (
+              <SecondaryButton
+                label="继续当前草稿"
+                onPress={() => router.push('/enrich')}
+              />
+            ) : null}
+            <SecondaryButton
+              label="查看订阅"
+              onPress={() => router.push('/paywall')}
+            />
+          </View>
+        </FadeIn>
       </ScrollView>
     </Screen>
   );
@@ -81,27 +99,53 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   scroll: {
-    paddingBottom: spacing.xxl,
     flexGrow: 1,
   },
-  hero: {
-    marginBottom: spacing.lg,
-  },
-  brand: {
+  frameBadge: {
+    alignSelf: 'flex-start',
     color: colors.accent,
-    fontSize: 13,
-    fontWeight: '600',
-    marginBottom: spacing.sm,
-    letterSpacing: 0.5,
+    fontFamily: fonts.bodyMedium,
+    fontSize: 12,
+    letterSpacing: 0.4,
   },
-  cardTitle: {
+  heroLine: {
     color: colors.text,
+    fontFamily: fonts.display,
+    fontSize: 26,
+    lineHeight: 36,
+  },
+  heroLineAccent: {
+    color: colors.accent,
+    fontFamily: fonts.displayBold,
+    fontSize: 28,
+    lineHeight: 38,
+    marginTop: 2,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.sm,
+    paddingHorizontal: 2,
+  },
+  metaKey: {
+    color: colors.textMuted,
+    fontFamily: fonts.body,
+    fontSize: 13,
+  },
+  metaVal: {
+    color: colors.textSecondary,
+    fontFamily: fonts.bodyMedium,
+    fontSize: 13,
+  },
+  draftName: {
+    color: colors.text,
+    fontFamily: fonts.bodySemi,
     fontSize: 16,
-    fontWeight: '600',
     marginBottom: 4,
   },
   actions: {
-    marginTop: spacing.xl,
+    marginTop: spacing.lg,
     gap: spacing.sm,
   },
 });

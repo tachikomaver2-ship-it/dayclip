@@ -12,7 +12,7 @@ import {
   Title,
 } from '@/src/components/ui';
 import { useProject } from '@/src/store/ProjectContext';
-import { colors, spacing } from '@/src/theme/colors';
+import { colors, fonts, spacing } from '@/src/theme/colors';
 import type { SubscriptionState } from '@/src/types/project';
 
 const PLANS: {
@@ -20,12 +20,14 @@ const PLANS: {
   title: string;
   price: string;
   desc: string;
+  featured?: boolean;
 }[] = [
   {
     id: 'yearly',
-    title: '年订 · 主推',
+    title: '年订',
     price: '¥128 / 年',
     desc: '每月 30 次成片 · AI 音乐 60 首 · 无水印',
+    featured: true,
   },
   {
     id: 'weekly',
@@ -45,24 +47,21 @@ export default function PaywallScreen() {
   const { subscription, unlockPro } = useProject();
 
   const onSelect = (plan: SubscriptionState['plan']) => {
-    // RevenueCat integration placeholder
     unlockPro(plan);
     Alert.alert('已解锁（开发模式）', `当前计划：${plan}。正式版将接入 App Store 订阅。`);
     router.back();
   };
 
   return (
-    <Screen>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <Title>解锁 DayClip Pro</Title>
+    <Screen ambient>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <Title>解锁无水印成片</Title>
         <Subtitle>
-          免费可预览带水印；Pro 解锁 AI 配乐额度、全部风格与无水印导出。
+          免费可预览带水印；Pro 提高配乐额度，并导出干净成片。
         </Subtitle>
 
-        <Card>
-          <Text style={styles.current}>
-            当前：{subscription.plan}
-          </Text>
+        <Card tone="quiet">
+          <Text style={styles.current}>当前 · {subscription.plan}</Text>
           <Muted>
             导出 {subscription.exportsUsedThisMonth}/{subscription.exportQuota} · 音乐{' '}
             {subscription.musicUsedThisMonth}/{subscription.musicQuota}
@@ -70,7 +69,11 @@ export default function PaywallScreen() {
         </Card>
 
         {PLANS.map((plan) => (
-          <Card key={plan.id} onPress={() => onSelect(plan.id)}>
+          <Card
+            key={plan.id}
+            tone={plan.featured ? 'accent' : 'default'}
+            onPress={() => onSelect(plan.id)}
+          >
             <Text style={styles.planTitle}>{plan.title}</Text>
             <Text style={styles.price}>{plan.price}</Text>
             <Muted>{plan.desc}</Muted>
@@ -80,7 +83,7 @@ export default function PaywallScreen() {
 
       <FooterBar>
         <PrimaryButton
-          label="开始免费试用（开发模式直接年订）"
+          label="开始年订（开发模式）"
           onPress={() => onSelect('yearly')}
         />
         <SecondaryButton label="先看带水印预览" onPress={() => router.back()} />
@@ -93,18 +96,19 @@ const styles = StyleSheet.create({
   scroll: { paddingBottom: spacing.lg },
   current: {
     color: colors.text,
-    fontWeight: '600',
+    fontFamily: fonts.bodySemi,
     marginBottom: 4,
   },
   planTitle: {
     color: colors.textSecondary,
+    fontFamily: fonts.bodyMedium,
     fontSize: 13,
     marginBottom: 4,
   },
   price: {
     color: colors.text,
-    fontSize: 20,
-    fontWeight: '700',
+    fontFamily: fonts.display,
+    fontSize: 26,
     marginBottom: 4,
   },
 });

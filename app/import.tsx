@@ -15,7 +15,7 @@ import {
 } from '@/src/components/ui';
 import { DEMO_CLIPS } from '@/src/data/demoClips';
 import { useProject } from '@/src/store/ProjectContext';
-import { colors, spacing } from '@/src/theme/colors';
+import { colors, fonts, spacing } from '@/src/theme/colors';
 
 export default function ImportScreen() {
   const { project, importAndEnrich, setClipsFromDemo, isEnriching } = useProject();
@@ -59,29 +59,33 @@ export default function ImportScreen() {
     router.push('/enrich');
   };
 
+  const count =
+    project.clips.length > 0
+      ? project.clips.length
+      : pickedCount > 0
+        ? pickedCount
+        : 0;
+
   return (
-    <Screen>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <Title>导入素材</Title>
+    <Screen ambient>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <Title>导入这一天</Title>
         <Subtitle>
-          将读取拍摄日期与 GPS 城市。无定位时仍可手动改城市名。
+          读取拍摄日期与 GPS 城市；没有定位时，下一步仍可手改地名。
         </Subtitle>
 
-        <Card>
-          <Text style={styles.label}>已选素材</Text>
-          <Muted>
-            {project.clips.length > 0
-              ? `${project.clips.length} 段（可继续重新选择）`
-              : pickedCount > 0
-                ? `${pickedCount} 段处理中`
-                : '尚未选择'}
-          </Muted>
+        <Card tone="accent">
+          <Text style={styles.countNum}>{count || '—'}</Text>
+          <Text style={styles.countLabel}>
+            {count ? '段素材已就绪' : '尚未选择素材'}
+          </Text>
+          <Muted>同一旅程 4–12 段最顺手</Muted>
         </Card>
 
-        <Card>
-          <Text style={styles.label}>建议</Text>
+        <Card tone="quiet">
+          <Text style={styles.tipTitle}>怎么选更好</Text>
           <Muted>
-            同一天或同一旅程的 4–12 段效果最好。视频过长会在后续版本自动截取高光。
+            优先带日期与定位的原图。过长视频会在后续版本自动抽高光；现在可用演示素材先走完全流程。
           </Muted>
         </Card>
       </ScrollView>
@@ -89,11 +93,11 @@ export default function ImportScreen() {
       <FooterBar>
         <PrimaryButton
           label="从相册选择"
-          onPress={pickFromLibrary}
+          onPress={() => void pickFromLibrary()}
           loading={isEnriching}
         />
-        <SecondaryButton label="使用演示素材（厦门两日）" onPress={useDemo} />
-        <SecondaryButton label="返回首页" onPress={() => router.replace('/')} />
+        <SecondaryButton label="使用厦门演示素材" onPress={useDemo} />
+        <SecondaryButton label="回首页" onPress={() => router.replace('/')} />
       </FooterBar>
     </Screen>
   );
@@ -101,9 +105,22 @@ export default function ImportScreen() {
 
 const styles = StyleSheet.create({
   scroll: { paddingBottom: spacing.lg },
-  label: {
+  countNum: {
+    color: colors.accent,
+    fontFamily: fonts.displayBold,
+    fontSize: 48,
+    lineHeight: 56,
+  },
+  countLabel: {
     color: colors.text,
-    fontWeight: '600',
-    marginBottom: 4,
+    fontFamily: fonts.bodySemi,
+    fontSize: 16,
+    marginBottom: 6,
+  },
+  tipTitle: {
+    color: colors.text,
+    fontFamily: fonts.bodySemi,
+    fontSize: 15,
+    marginBottom: 6,
   },
 });

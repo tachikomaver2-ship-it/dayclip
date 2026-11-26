@@ -13,6 +13,7 @@ import {
 
 import {
   Card,
+  FilmFrame,
   FooterBar,
   Muted,
   PrimaryButton,
@@ -25,7 +26,7 @@ import { getStyle } from '@/src/data/styles';
 import { getApiBaseUrl } from '@/src/services/api';
 import { buildRenderPlan } from '@/src/services/export';
 import { useProject } from '@/src/store/ProjectContext';
-import { colors, radii, spacing } from '@/src/theme/colors';
+import { colors, fonts, spacing } from '@/src/theme/colors';
 
 export default function PreviewScreen() {
   const { project, subscription, runExport, isExporting } = useProject();
@@ -35,6 +36,10 @@ export default function PreviewScreen() {
   const plan = buildRenderPlan(project);
   const isPro = subscription.plan !== 'free';
   const exportUri = project.lastExportUri;
+  const duration = Math.round(
+    project.previewDurationSec ||
+      plan.clips.reduce((s, c) => s + c.durationSec, 0),
+  );
 
   const onExport = async () => {
     if (!isPro) {
@@ -66,67 +71,54 @@ export default function PreviewScreen() {
   };
 
   return (
-    <Screen>
-      <ScrollView contentContainerStyle={styles.scroll}>
+    <Screen ambient>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <Title>成片预览</Title>
         <Subtitle>
-          调用本地 DayClip API（FFmpeg）拼接片段、烧录日期/城市字幕并混入配乐。
+          FFmpeg 拼接片段、烧录日期城市，并混入配乐。
         </Subtitle>
 
-        <View style={styles.previewBox}>
-          <Text style={styles.badge}>
-            预览{' '}
-            {Math.round(
-              project.previewDurationSec ||
-                plan.clips.reduce((s, c) => s + c.durationSec, 0),
-            )}
-            s · 9:16
-          </Text>
+        <FilmFrame height={260}>
+          <Text style={styles.badge}>{duration}s · 9:16</Text>
           <Text style={styles.previewTitle}>{project.name}</Text>
           <Muted>
-            API：{getApiBaseUrl()}
-            {exportUri ? ' · 成片已就绪' : ' · 尚未渲染'}
+            {exportUri ? '成片已就绪' : '尚未渲染'} · {getApiBaseUrl().replace(/^https?:\/\//, '')}
           </Muted>
-        </View>
+        </FilmFrame>
 
         {exportUri ? (
-          <Card>
-            <Text style={styles.planTitle}>成片已生成</Text>
+          <Card tone="accent">
+            <Text style={styles.planTitle}>打开成片</Text>
             <Muted>{exportUri}</Muted>
             <Pressable onPress={openExport} style={styles.linkBtn}>
               <Text style={styles.linkText}>
-                {Platform.OS === 'web' ? '打开 / 下载 MP4' : '打开成片链接'}
+                {Platform.OS === 'web' ? '打开 / 下载 MP4' : '打开链接'}
               </Text>
             </Pressable>
           </Card>
         ) : null}
 
-        <View style={styles.grid}>
-          <Card>
+        <View style={styles.stats}>
+          <View style={styles.stat}>
             <Muted>风格</Muted>
-            <Text style={styles.stat}>{style.name}</Text>
-          </Card>
-          <Card>
+            <Text style={styles.statVal}>{style.name}</Text>
+          </View>
+          <View style={styles.stat}>
             <Muted>配乐</Muted>
-            <Text style={styles.stat}>{music?.name ?? '未选择'}</Text>
-          </Card>
-          <Card>
+            <Text style={styles.statVal}>{music?.name ?? '未选'}</Text>
+          </View>
+          <View style={styles.stat}>
             <Muted>素材</Muted>
-            <Text style={styles.stat}>{project.clips.length} 段</Text>
-          </Card>
-          <Card>
+            <Text style={styles.statVal}>{project.clips.length} 段</Text>
+          </View>
+          <View style={styles.stat}>
             <Muted>特效</Muted>
-            <Text style={styles.stat}>{project.selectedEffects.length} 项</Text>
-          </Card>
+            <Text style={styles.statVal}>{project.selectedEffects.length}</Text>
+          </View>
         </View>
 
-        <Card>
-          <Text style={styles.planTitle}>渲染计划</Text>
-          <Muted>{JSON.stringify(plan, null, 2).slice(0, 420)}…</Muted>
-        </Card>
-
         {lastMessage ? (
-          <Card>
+          <Card tone="quiet">
             <Muted>{lastMessage}</Muted>
           </Card>
         ) : null}
@@ -151,58 +143,51 @@ export default function PreviewScreen() {
 
 const styles = StyleSheet.create({
   scroll: { paddingBottom: spacing.lg },
-  previewBox: {
-    height: 200,
-    borderRadius: radii.lg,
-    backgroundColor: colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.lg,
-    justifyContent: 'space-between',
-    marginBottom: spacing.md,
-  },
   badge: {
-    alignSelf: 'flex-start',
-    color: colors.onAccent,
-    backgroundColor: colors.success,
-    overflow: 'hidden',
-    borderRadius: radii.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    color: colors.accent,
+    fontFamily: fonts.bodyMedium,
     fontSize: 12,
-    fontWeight: '600',
   },
   previewTitle: {
     color: colors.text,
-    fontSize: 20,
-    fontWeight: '700',
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 0,
-    justifyContent: 'space-between',
-  },
-  stat: {
-    color: colors.text,
-    fontWeight: '600',
-    marginTop: 4,
+    fontFamily: fonts.display,
+    fontSize: 24,
+    lineHeight: 32,
   },
   planTitle: {
     color: colors.text,
-    fontWeight: '600',
+    fontFamily: fonts.bodySemi,
     marginBottom: 6,
+  },
+  stats: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  stat: {
+    width: '47%',
+    backgroundColor: colors.surface,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+  },
+  statVal: {
+    color: colors.text,
+    fontFamily: fonts.bodySemi,
+    marginTop: 4,
   },
   linkBtn: {
     marginTop: spacing.sm,
     alignSelf: 'flex-start',
     backgroundColor: colors.accent,
-    borderRadius: radii.md,
+    borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
   linkText: {
     color: colors.onAccent,
-    fontWeight: '600',
+    fontFamily: fonts.bodySemi,
   },
 });
