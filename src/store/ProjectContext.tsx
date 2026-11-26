@@ -45,7 +45,11 @@ type ProjectContextValue = {
   toggleEffect: (effect: string) => void;
   regenerateMusic: () => Promise<void>;
   selectMusic: (musicId: string) => void;
-  runExport: () => Promise<{ ok: boolean; message: string }>;
+  runExport: () => Promise<{
+    ok: boolean;
+    message: string;
+    outputUri?: string;
+  }>;
   unlockPro: (plan: SubscriptionState['plan']) => void;
   resetProject: () => void;
 };
@@ -207,6 +211,12 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
           ...s,
           exportsUsedThisMonth: s.exportsUsedThisMonth + 1,
         }));
+        if (result.outputUri) {
+          setProject((prev) => ({
+            ...prev,
+            lastExportUri: result.outputUri,
+          }));
+        }
       }
       return result;
     } finally {

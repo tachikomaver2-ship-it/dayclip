@@ -1,6 +1,15 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Alert,
+  Linking,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
 import {
   Card,
@@ -13,6 +22,7 @@ import {
   Title,
 } from '@/src/components/ui';
 import { getStyle } from '@/src/data/styles';
+import { getApiBaseUrl } from '@/src/services/api';
 import { buildRenderPlan } from '@/src/services/export';
 import { useProject } from '@/src/store/ProjectContext';
 import { colors, radii, spacing } from '@/src/theme/colors';
@@ -24,6 +34,7 @@ export default function PreviewScreen() {
   const music = project.musicOptions.find((m) => m.id === project.musicId);
   const plan = buildRenderPlan(project);
   const isPro = subscription.plan !== 'free';
+  const exportUri = project.lastExportUri;
 
   const onExport = async () => {
     if (!isPro) {
@@ -31,14 +42,27 @@ export default function PreviewScreen() {
       return;
     }
     const result = await runExport();
-    setLastMessage(result.message);
-    Alert.alert(result.ok ? '导出' : '失败', result.message);
+    setLastMessage(
+      result.outputUri
+        ? `${result.message}\n${result.outputUri}`
+        : result.message,
+    );
+    Alert.alert(result.ok ? '导出完成' : '导出失败', result.message);
   };
 
   const onPreviewWatermark = async () => {
     const result = await runExport();
-    setLastMessage(result.message);
-    Alert.alert('预览导出', result.message);
+    setLastMessage(
+      result.outputUri
+        ? `${result.message}\n${result.outputUri}`
+        : result.message,
+    );
+    Alert.alert(result.ok ? '预览成片' : '失败', result.message);
+  };
+
+  const openExport = () => {
+    if (!exportUri) return;
+    void Linking.openURL(exportUri);
   };
 
   return (
@@ -46,16 +70,36 @@ export default function PreviewScreen() {
       <ScrollView contentContainerStyle={styles.scroll}>
         <Title>成片预览</Title>
         <Subtitle>
-          时间线：日期排序 → 同城聚合 → 内容节奏匹配配乐。FFmpeg 成片管线将接在此计划之后。
+          调用本地 DayClip API（FFmpeg）拼接片段、烧录日期/城市字幕并混入配乐。
         </Subtitle>
 
         <View style={styles.previewBox}>
           <Text style={styles.badge}>
-            预览 {Math.round(project.previewDurationSec || plan.clips.reduce((s, c) => s + c.durationSec, 0))}s · 9:16
+            预览{' '}
+            {Math.round(
+              project.previewDurationSec ||
+                plan.clips.reduce((s, c) => s + c.durationSec, 0),
+            )}
+            s · 9:16
           </Text>
           <Text style={styles.previewTitle}>{project.name}</Text>
-          <Muted>城市字幕与日期章节将烧录进成片</Muted>
+          <Muted>
+            API：{getApiBaseUrl()}
+            {exportUri ? ' · 成片已就绪' : ' · 尚未渲染'}
+          </Muted>
         </View>
+
+        {exportUri ? (
+          <Card>
+            <Text style={styles.planTitle}>成片已生成</Text>
+            <Muted>{exportUri}</Muted>
+            <Pressable onPress={openExport} style={styles.linkBtn}>
+              <Text style={styles.linkText}>
+                {Platform.OS === 'web' ? '打开 / 下载 MP4' : '打开成片链接'}
+              </Text>
+            </Pressable>
+          </Card>
+        ) : null}
 
         <View style={styles.grid}>
           <Card>
@@ -77,8 +121,8 @@ export default function PreviewScreen() {
         </View>
 
         <Card>
-          <Text style={styles.planTitle}>渲染计划（调试）</Text>
-          <Muted>{JSON.stringify(plan, null, 2).slice(0, 500)}…</Muted>
+          <Text style={styles.planTitle}>渲染计划</Text>
+          <Muted>{JSON.stringify(plan, null, 2).slice(0, 420)}…</Muted>
         </Card>
 
         {lastMessage ? (
@@ -95,7 +139,7 @@ export default function PreviewScreen() {
           loading={isExporting}
         />
         <SecondaryButton
-          label="导出带水印预览"
+          label={isExporting ? 'FFmpeg 渲染中…' : '导出带水印预览'}
           onPress={() => void onPreviewWatermark()}
           disabled={isExporting}
         />
@@ -148,5 +192,17 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontWeight: '600',
     marginBottom: 6,
+  },
+  linkBtn: {
+    marginTop: spacing.sm,
+    alignSelf: 'flex-start',
+    backgroundColor: colors.accent,
+    borderRadius: radii.md,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  linkText: {
+    color: colors.onAccent,
+    fontWeight: '600',
   },
 });

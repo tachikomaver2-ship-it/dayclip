@@ -1,3 +1,4 @@
+import { getApiBaseUrl } from '@/src/services/api';
 import type { MusicTrack, ProjectClip, StyleId } from '@/src/types/project';
 
 const MOOD_BY_STYLE: Record<StyleId, string> = {
@@ -26,20 +27,61 @@ export function buildMusicPrompt(
   return `${MOOD_BY_STYLE[styleId]}, ${cities}, ${tags}, instrumental, no vocals`;
 }
 
+function normalizeTracks(raw: unknown[], prompt: string): MusicTrack[] {
+  return raw.map((item, i) => {
+    const t = item as Record<string, unknown>;
+    const source = t.source === 'generated' ? 'generated' : 'mock';
+    return {
+      id: String(t.id ?? `track-${Date.now()}-${i}`),
+      name: String(t.name ?? `曲目 ${i + 1}`),
+      mood: String(t.mood ?? '氛围'),
+      bpm: Number(t.bpm) || 100,
+      prompt: String(t.prompt ?? prompt),
+      previewUri: typeof t.previewUri === 'string' ? t.previewUri : undefined,
+      source,
+    };
+  });
+}
+
 /**
- * Mock generator — swap `fetchGeneratedTracks` for a real music model API
- * (Suno / Udio / custom) behind the same return type.
+ * Calls DayClip API `/v1/music` (Replicate MusicGen when token set, else mock).
  */
 export async function generateMusicOptions(
   clips: ProjectClip[],
   styleId: StyleId,
-): Promise<{ prompt: string; tracks: MusicTrack[] }> {
+): Promise<{ prompt: string; tracks: MusicTrack[]; note?: string }> {
   const prompt = buildMusicPrompt(clips, styleId);
-  // Simulate model latency
-  await new Promise((r) => setTimeout(r, 600));
-
   const city = uniqueCities(clips)[0] ?? '旅程';
-  const tracks: MusicTrack[] = [
+
+  try {
+    const res = await fetch(`${getApiBaseUrl()}/v1/music`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, city, count: 3 }),
+    });
+    if (!res.ok) {
+      throw new Error(`music http ${res.status}`);
+    }
+    const data = await res.json();
+    const tracks = normalizeTracks(
+      Array.isArray(data.tracks) ? data.tracks : [],
+      data.prompt || prompt,
+    );
+    if (tracks.length === 0) {
+      return { prompt, tracks: localMockTracks(city, prompt) };
+    }
+    return {
+      prompt: data.prompt || prompt,
+      tracks,
+      note: data.note,
+    };
+  } catch {
+    return { prompt, tracks: localMockTracks(city, prompt) };
+  }
+}
+
+function localMockTracks(city: string, prompt: string): MusicTrack[] {
+  return [
     {
       id: `gen-${Date.now()}-1`,
       name: `${city}黄昏`,
@@ -65,11 +107,4 @@ export async function generateMusicOptions(
       source: 'mock',
     },
   ];
-
-  return { prompt, tracks };
-}
-
-/** Placeholder for real API */
-export async function fetchGeneratedTracks(_prompt: string): Promise<MusicTrack[]> {
-  throw new Error('Music model API not configured yet');
 }

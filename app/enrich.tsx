@@ -33,7 +33,7 @@ export default function EnrichScreen() {
       <ScrollView contentContainerStyle={styles.scroll}>
         <Title>素材理解</Title>
         <Subtitle>
-          已自动完成：日期排序 · 城市反查 · 内容标签。可手动修正城市。
+          已自动完成：日期排序 · 城市反查 · 视觉内容 API 打标（无密钥时回退启发式）。可手动修正城市。
         </Subtitle>
 
         {project.clips.map((clip, index) => (

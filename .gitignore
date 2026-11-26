@@ -40,3 +40,7 @@ yarn-error.*
 # IDE
 .idea/
 .vscode/
+
+# DayClip API temp + renders
+server/tmp/
+server/public/renders/

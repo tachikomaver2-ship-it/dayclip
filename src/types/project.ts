@@ -62,6 +62,8 @@ export type DayProject = {
   musicPrompt: string;
   previewDurationSec: number;
   hasWatermark: boolean;
+  /** Last successful FFmpeg render URL from DayClip API */
+  lastExportUri?: string;
 };
 
 export type SubscriptionPlan = 'free' | 'weekly' | 'yearly' | 'lifetime';

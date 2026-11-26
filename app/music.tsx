@@ -36,8 +36,8 @@ export default function MusicScreen() {
       <ScrollView contentContainerStyle={styles.scroll}>
         <Title>AI 配乐</Title>
         <Subtitle>
-          根据城市氛围 + 内容标签 + 风格生成提示词，再调用音乐模型（当前为 mock，可替换真实
-          API）。
+          根据城市氛围 + 内容标签 + 风格生成提示词，经 DayClip API 调用 Replicate
+          MusicGen（未配置 token 时自动回退 mock）。
         </Subtitle>
 
         <Card>

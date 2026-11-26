@@ -1,6 +1,7 @@
 import * as Location from 'expo-location';
 
 import type { ClipContentTag, ProjectClip } from '@/src/types/project';
+import { analyzeVisualContent } from '@/src/services/vision';
 
 type RawAsset = {
   uri: string;
@@ -40,7 +41,7 @@ function readGps(
   };
 }
 
-/** Lightweight heuristic until a vision API is wired */
+/** @deprecated use analyzeVisualContent — kept for local fallbacks */
 export function inferContentTags(fileName?: string | null): {
   tags: ClipContentTag[];
   summary: string;
@@ -81,6 +82,33 @@ export async function reverseGeocodeCity(
   }
 }
 
+async function maybeImageBase64(uri: string): Promise<string | undefined> {
+  // Only fetch remote / blob URIs for vision; skip demo placeholders
+  if (uri.startsWith('demo://') || uri.startsWith('mock://')) return undefined;
+  if (!uri.startsWith('http') && !uri.startsWith('blob:') && !uri.startsWith('data:')) {
+    return undefined;
+  }
+  try {
+    if (uri.startsWith('data:')) return uri;
+    const res = await fetch(uri);
+    if (!res.ok) return undefined;
+    const blob = await res.blob();
+    // Cap ~1.5MB to keep payload small
+    if (blob.size > 1.5 * 1024 * 1024) return undefined;
+    return await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const result = typeof reader.result === 'string' ? reader.result : undefined;
+        resolve(result);
+      };
+      reader.onerror = () => resolve(undefined);
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return undefined;
+  }
+}
+
 export async function enrichAsset(
   asset: RawAsset,
   index: number,
@@ -91,12 +119,19 @@ export async function enrichAsset(
     asset.exif?.DateTimeOriginal ?? asset.exif?.DateTime,
     now,
   );
-  const { tags, summary } = inferContentTags(asset.fileName);
   const cityLabel = await reverseGeocodeCity(gps.latitude, gps.longitude);
   const mediaType =
     asset.mediaType === 'video' || (asset.duration != null && asset.duration > 0)
       ? 'video'
       : 'image';
+
+  const imageBase64 =
+    mediaType === 'image' ? await maybeImageBase64(asset.uri) : undefined;
+  const vision = await analyzeVisualContent({
+    uri: asset.uri,
+    fileName: asset.fileName,
+    imageBase64,
+  });
 
   return {
     id: `clip-${Date.now()}-${index}`,
@@ -109,9 +144,12 @@ export async function enrichAsset(
     latitude: gps.latitude,
     longitude: gps.longitude,
     cityLabel,
-    contentTags: tags,
-    contentSummary: summary,
-    title: asset.fileName?.replace(/\.[^.]+$/, '') || `片段 ${index + 1}`,
+    contentTags: vision.tags,
+    contentSummary: vision.summary,
+    title:
+      vision.title ||
+      asset.fileName?.replace(/\.[^.]+$/, '') ||
+      `片段 ${index + 1}`,
   };
 }
 
