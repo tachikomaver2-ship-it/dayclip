@@ -9,6 +9,7 @@ import {
   PrimaryButton,
   Screen,
   SecondaryButton,
+  StepBar,
   Subtitle,
   Title,
 } from '@/src/components/ui';
@@ -16,12 +17,8 @@ import { useProject } from '@/src/store/ProjectContext';
 import { colors, fonts, spacing } from '@/src/theme/colors';
 
 export default function MusicScreen() {
-  const {
-    project,
-    isGeneratingMusic,
-    regenerateMusic,
-    selectMusic,
-  } = useProject();
+  const { project, isGeneratingMusic, regenerateMusic, selectMusic } =
+    useProject();
 
   useFocusEffect(
     useCallback(() => {
@@ -32,11 +29,12 @@ export default function MusicScreen() {
   );
 
   return (
-    <Screen ambient>
+    <Screen>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <StepBar current={4} />
         <Title>旅途配乐</Title>
         <Subtitle>
-          按城市、画面标签与风格写提示词，再经 MusicGen（无 token 时回退占位曲）。
+          根据城市与画面生成提示词，再交给音乐模型（无密钥时回退占位曲）。
         </Subtitle>
 
         <Card tone="quiet">
@@ -76,7 +74,7 @@ export default function MusicScreen() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingBottom: spacing.lg },
+  scroll: { paddingBottom: spacing.md },
   label: {
     color: colors.text,
     fontFamily: fonts.bodySemi,
@@ -85,7 +83,7 @@ const styles = StyleSheet.create({
   name: {
     color: colors.text,
     fontFamily: fonts.bodySemi,
-    fontSize: 16,
+    fontSize: 17,
     marginBottom: 4,
   },
 });

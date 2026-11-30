@@ -13,12 +13,13 @@ import {
 
 import {
   Card,
-  FilmFrame,
+  FilmStage,
   FooterBar,
   Muted,
   PrimaryButton,
   Screen,
   SecondaryButton,
+  StepBar,
   Subtitle,
   Title,
 } from '@/src/components/ui';
@@ -65,32 +66,30 @@ export default function PreviewScreen() {
     Alert.alert(result.ok ? '预览成片' : '失败', result.message);
   };
 
-  const openExport = () => {
-    if (!exportUri) return;
-    void Linking.openURL(exportUri);
-  };
-
   return (
-    <Screen ambient>
+    <Screen>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <StepBar current={5} />
         <Title>成片预览</Title>
-        <Subtitle>
-          FFmpeg 拼接片段、烧录日期城市，并混入配乐。
-        </Subtitle>
+        <Subtitle>FFmpeg 拼接、烧录字幕并混入配乐。</Subtitle>
 
-        <FilmFrame height={260}>
+        <FilmStage height={280}>
           <Text style={styles.badge}>{duration}s · 9:16</Text>
           <Text style={styles.previewTitle}>{project.name}</Text>
           <Muted>
-            {exportUri ? '成片已就绪' : '尚未渲染'} · {getApiBaseUrl().replace(/^https?:\/\//, '')}
+            {exportUri ? '成片已就绪' : '尚未渲染'} ·{' '}
+            {getApiBaseUrl().replace(/^https?:\/\//, '')}
           </Muted>
-        </FilmFrame>
+        </FilmStage>
 
         {exportUri ? (
           <Card tone="accent">
             <Text style={styles.planTitle}>打开成片</Text>
             <Muted>{exportUri}</Muted>
-            <Pressable onPress={openExport} style={styles.linkBtn}>
+            <Pressable
+              onPress={() => void Linking.openURL(exportUri)}
+              style={styles.linkBtn}
+            >
               <Text style={styles.linkText}>
                 {Platform.OS === 'web' ? '打开 / 下载 MP4' : '打开链接'}
               </Text>
@@ -99,22 +98,19 @@ export default function PreviewScreen() {
         ) : null}
 
         <View style={styles.stats}>
-          <View style={styles.stat}>
-            <Muted>风格</Muted>
-            <Text style={styles.statVal}>{style.name}</Text>
-          </View>
-          <View style={styles.stat}>
-            <Muted>配乐</Muted>
-            <Text style={styles.statVal}>{music?.name ?? '未选'}</Text>
-          </View>
-          <View style={styles.stat}>
-            <Muted>素材</Muted>
-            <Text style={styles.statVal}>{project.clips.length} 段</Text>
-          </View>
-          <View style={styles.stat}>
-            <Muted>特效</Muted>
-            <Text style={styles.statVal}>{project.selectedEffects.length}</Text>
-          </View>
+          {[
+            ['风格', style.name],
+            ['配乐', music?.name ?? '未选'],
+            ['素材', `${project.clips.length} 段`],
+            ['特效', String(project.selectedEffects.length)],
+          ].map(([k, v]) => (
+            <View key={k} style={styles.stat}>
+              <Muted>{k}</Muted>
+              <Text style={styles.statVal} numberOfLines={1}>
+                {v}
+              </Text>
+            </View>
+          ))}
         </View>
 
         {lastMessage ? (
@@ -142,17 +138,17 @@ export default function PreviewScreen() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingBottom: spacing.lg },
+  scroll: { paddingBottom: spacing.md },
   badge: {
     color: colors.accent,
     fontFamily: fonts.bodyMedium,
-    fontSize: 12,
+    fontSize: 13,
   },
   previewTitle: {
     color: colors.text,
     fontFamily: fonts.display,
-    fontSize: 24,
-    lineHeight: 32,
+    fontSize: 26,
+    lineHeight: 34,
   },
   planTitle: {
     color: colors.text,
@@ -163,7 +159,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.sm,
-    marginBottom: spacing.md,
+    marginBottom: spacing.sm,
   },
   stat: {
     width: '47%',
@@ -171,12 +167,13 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: spacing.md,
+    padding: spacing.sm,
   },
   statVal: {
     color: colors.text,
     fontFamily: fonts.bodySemi,
     marginTop: 4,
+    fontSize: 15,
   },
   linkBtn: {
     marginTop: spacing.sm,
@@ -184,7 +181,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
     borderRadius: 12,
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingVertical: 12,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   linkText: {
     color: colors.onAccent,

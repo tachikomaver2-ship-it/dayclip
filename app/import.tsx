@@ -1,7 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
 
 import {
   Card,
@@ -10,6 +10,7 @@ import {
   PrimaryButton,
   Screen,
   SecondaryButton,
+  StepBar,
   Subtitle,
   Title,
 } from '@/src/components/ui';
@@ -67,25 +68,26 @@ export default function ImportScreen() {
         : 0;
 
   return (
-    <Screen ambient>
+    <Screen>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <StepBar current={1} />
         <Title>导入这一天</Title>
         <Subtitle>
-          读取拍摄日期与 GPS 城市；没有定位时，下一步仍可手改地名。
+          读取拍摄日期与城市定位。没有 GPS 时，下一步仍可手改地名。
         </Subtitle>
 
         <Card tone="accent">
-          <Text style={styles.countNum}>{count || '—'}</Text>
+          <Text style={styles.countNum}>{count || '0'}</Text>
           <Text style={styles.countLabel}>
-            {count ? '段素材已就绪' : '尚未选择素材'}
+            {count ? '段素材已就绪' : '尚未选择'}
           </Text>
-          <Muted>同一旅程 4–12 段最顺手</Muted>
+          <Muted>建议同一旅程 4–12 段</Muted>
         </Card>
 
         <Card tone="quiet">
           <Text style={styles.tipTitle}>怎么选更好</Text>
           <Muted>
-            优先带日期与定位的原图。过长视频会在后续版本自动抽高光；现在可用演示素材先走完全流程。
+            优先带日期与定位的原图。也可先用厦门演示素材走完导出流程。
           </Muted>
         </Card>
       </ScrollView>
@@ -104,23 +106,23 @@ export default function ImportScreen() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingBottom: spacing.lg },
+  scroll: { paddingBottom: spacing.md },
   countNum: {
     color: colors.accent,
     fontFamily: fonts.displayBold,
-    fontSize: 48,
-    lineHeight: 56,
+    fontSize: 56,
+    lineHeight: 64,
   },
   countLabel: {
     color: colors.text,
     fontFamily: fonts.bodySemi,
-    fontSize: 16,
+    fontSize: 17,
     marginBottom: 6,
   },
   tipTitle: {
     color: colors.text,
     fontFamily: fonts.bodySemi,
-    fontSize: 15,
+    fontSize: 16,
     marginBottom: 6,
   },
 });

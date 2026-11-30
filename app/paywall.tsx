@@ -48,12 +48,15 @@ export default function PaywallScreen() {
 
   const onSelect = (plan: SubscriptionState['plan']) => {
     unlockPro(plan);
-    Alert.alert('已解锁（开发模式）', `当前计划：${plan}。正式版将接入 App Store 订阅。`);
+    Alert.alert(
+      '已解锁（开发模式）',
+      `当前计划：${plan}。正式版将接入 App Store 订阅。`,
+    );
     router.back();
   };
 
   return (
-    <Screen ambient>
+    <Screen>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <Title>解锁无水印成片</Title>
         <Subtitle>
@@ -93,7 +96,7 @@ export default function PaywallScreen() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingBottom: spacing.lg },
+  scroll: { paddingBottom: spacing.md },
   current: {
     color: colors.text,
     fontFamily: fonts.bodySemi,
@@ -102,13 +105,13 @@ const styles = StyleSheet.create({
   planTitle: {
     color: colors.textSecondary,
     fontFamily: fonts.bodyMedium,
-    fontSize: 13,
+    fontSize: 14,
     marginBottom: 4,
   },
   price: {
     color: colors.text,
     fontFamily: fonts.display,
-    fontSize: 26,
+    fontSize: 28,
     marginBottom: 4,
   },
 });

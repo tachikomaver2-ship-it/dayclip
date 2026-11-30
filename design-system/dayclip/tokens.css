@@ -1,0 +1,16 @@
+/* DayClip curated tokens — OLED + analog gold */
+:root {
+  --color-primary: #F5C451;
+  --color-on-primary: #1C1408;
+  --color-secondary: #3D9B8F;
+  --color-background: #050505;
+  --color-foreground: #F7F4EF;
+  --color-card: #121212;
+  --color-muted-foreground: #78716C;
+  --font-heading: 'Noto Serif SC', serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --radius-md: 14px;
+}

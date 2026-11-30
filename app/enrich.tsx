@@ -9,6 +9,7 @@ import {
   PrimaryButton,
   Screen,
   SecondaryButton,
+  StepBar,
   Subtitle,
   Title,
 } from '@/src/components/ui';
@@ -20,7 +21,7 @@ export default function EnrichScreen() {
 
   if (project.clips.length === 0) {
     return (
-      <Screen ambient>
+      <Screen>
         <Title>还没有素材</Title>
         <Subtitle>请先导入相册或演示素材。</Subtitle>
         <PrimaryButton label="去导入" onPress={() => router.replace('/import')} />
@@ -29,11 +30,12 @@ export default function EnrichScreen() {
   }
 
   return (
-    <Screen ambient>
+    <Screen>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <StepBar current={2} />
         <Title>读懂这些片段</Title>
         <Subtitle>
-          已排好日期、反查城市，并用视觉 API 打标（无密钥时用启发式）。地名可改。
+          已按日期排序并打内容标签。地名不对可以直接改。
         </Subtitle>
 
         {project.clips.map((clip, index) => (
@@ -70,34 +72,34 @@ export default function EnrichScreen() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingBottom: spacing.lg },
+  scroll: { paddingBottom: spacing.md },
   head: {
     flexDirection: 'row',
-    gap: spacing.md,
+    gap: spacing.sm,
     marginBottom: spacing.sm,
   },
   index: {
     color: colors.accent,
     fontFamily: fonts.display,
-    fontSize: 22,
-    width: 36,
+    fontSize: 24,
+    width: 40,
   },
   clipTitle: {
     color: colors.text,
     fontFamily: fonts.bodySemi,
-    fontSize: 16,
+    fontSize: 17,
     marginBottom: 2,
   },
   tag: {
     color: colors.sea,
     fontFamily: fonts.bodyMedium,
-    fontSize: 13,
+    fontSize: 14,
     marginBottom: spacing.sm,
   },
   fieldLabel: {
     color: colors.textMuted,
     fontFamily: fonts.body,
-    fontSize: 12,
+    fontSize: 13,
     marginBottom: 6,
   },
 });

@@ -10,6 +10,7 @@ import {
   Screen,
   SecondaryButton,
   SectionLabel,
+  StepBar,
   Subtitle,
   Title,
 } from '@/src/components/ui';
@@ -23,24 +24,22 @@ export default function StyleScreen() {
   const current = getStyle(project.styleId);
 
   return (
-    <Screen ambient>
+    <Screen>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <StepBar current={3} />
         <Title>成片气质</Title>
         <Subtitle>先定一种风格，再勾选要留下的特效。</Subtitle>
 
-        {STYLES.map((style) => {
-          const selected = project.styleId === style.id;
-          return (
-            <Card
-              key={style.id}
-              selected={selected}
-              onPress={() => setStyle(style.id as StyleId)}
-            >
-              <Text style={styles.name}>{style.name}</Text>
-              <Muted>{style.description}</Muted>
-            </Card>
-          );
-        })}
+        {STYLES.map((style) => (
+          <Card
+            key={style.id}
+            selected={project.styleId === style.id}
+            onPress={() => setStyle(style.id as StyleId)}
+          >
+            <Text style={styles.name}>{style.name}</Text>
+            <Muted>{style.description}</Muted>
+          </Card>
+        ))}
 
         <SectionLabel>特效 · {current.name}</SectionLabel>
         <View style={styles.chips}>
@@ -64,11 +63,11 @@ export default function StyleScreen() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingBottom: spacing.lg },
+  scroll: { paddingBottom: spacing.md },
   name: {
     color: colors.text,
     fontFamily: fonts.bodySemi,
-    fontSize: 17,
+    fontSize: 18,
     marginBottom: 4,
   },
   chips: {

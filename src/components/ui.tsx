@@ -17,27 +17,22 @@ import { colors, fonts, radii, spacing } from '@/src/theme/colors';
 export function Screen({
   children,
   style,
-  ambient = false,
+  ambient = true,
 }: {
   children: React.ReactNode;
   style?: ViewStyle;
-  /** Soft golden-hour wash behind content */
   ambient?: boolean;
 }) {
   return (
     <View style={[styles.screen, style]}>
       {ambient ? (
         <LinearGradient
-          colors={['#1A140E', '#070B12', '#0A1218']}
-          locations={[0, 0.45, 1]}
-          start={{ x: 0.15, y: 0 }}
-          end={{ x: 0.9, y: 1 }}
+          colors={['#1A160E', '#050505', '#050505']}
+          locations={[0, 0.38, 1]}
+          start={{ x: 0.2, y: 0 }}
+          end={{ x: 0.8, y: 0.7 }}
           style={StyleSheet.absoluteFill}
         />
-      ) : null}
-      {/* Soft amber glow top-right */}
-      {ambient ? (
-        <View style={styles.glowOrb} pointerEvents="none" />
       ) : null}
       {children}
     </View>
@@ -45,10 +40,15 @@ export function Screen({
 }
 
 export function BrandMark({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
-  const titleSize = size === 'lg' ? 42 : size === 'sm' ? 22 : 32;
+  const titleSize = size === 'lg' ? 48 : size === 'sm' ? 22 : 34;
   return (
     <View style={styles.brandWrap}>
-      <Text style={[styles.brandCn, { fontSize: titleSize, lineHeight: titleSize * 1.2 }]}>
+      <Text
+        style={[
+          styles.brandCn,
+          { fontSize: titleSize, lineHeight: titleSize * 1.15 },
+        ]}
+      >
         日迹
       </Text>
       <Text style={styles.brandEn}>DayClip</Text>
@@ -70,6 +70,29 @@ export function Muted({ children }: { children: React.ReactNode }) {
 
 export function SectionLabel({ children }: { children: React.ReactNode }) {
   return <Text style={styles.sectionLabel}>{children}</Text>;
+}
+
+export function StepBar({
+  current,
+  total = 5,
+}: {
+  current: number;
+  total?: number;
+}) {
+  return (
+    <View style={styles.stepBar}>
+      {Array.from({ length: total }).map((_, i) => (
+        <View
+          key={i}
+          style={[
+            styles.stepDot,
+            i < current && styles.stepDotDone,
+            i === current - 1 && styles.stepDotActive,
+          ]}
+        />
+      ))}
+    </View>
+  );
 }
 
 export function Card({
@@ -99,34 +122,31 @@ export function Card({
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => pressed && { opacity: 0.88, transform: [{ scale: 0.995 }] }}
+      style={({ pressed }) =>
+        pressed && { opacity: 0.88, transform: [{ scale: 0.992 }] }
+      }
     >
       {body}
     </Pressable>
   );
 }
 
-/** Vertical 9:16 film frame for preview / hero */
-export function FilmFrame({
+export function FilmStage({
   children,
-  height = 220,
+  height = 280,
 }: {
   children: React.ReactNode;
   height?: number;
 }) {
   return (
-    <View style={[styles.filmFrame, { height }]}>
-      <View style={styles.filmSprocketCol}>
-        {Array.from({ length: 6 }).map((_, i) => (
-          <View key={`l-${i}`} style={styles.sprocket} />
-        ))}
-      </View>
-      <View style={styles.filmStage}>{children}</View>
-      <View style={styles.filmSprocketCol}>
-        {Array.from({ length: 6 }).map((_, i) => (
-          <View key={`r-${i}`} style={styles.sprocket} />
-        ))}
-      </View>
+    <View style={[styles.filmStage, { minHeight: height }]}>
+      <LinearGradient
+        colors={['#2A2214', '#12100C', '#0A0A0A']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
+      <View style={styles.filmStageInner}>{children}</View>
     </View>
   );
 }
@@ -206,7 +226,9 @@ export function Chip({
       onPress={onPress}
       style={[styles.chip, active && styles.chipActive]}
     >
-      <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
+      <Text style={[styles.chipText, active && styles.chipTextActive]}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -225,7 +247,6 @@ export function FooterBar({ children }: { children: React.ReactNode }) {
   return <View style={styles.footer}>{children}</View>;
 }
 
-/** One-shot soft entrance for home hero */
 export function FadeIn({
   children,
   delay = 0,
@@ -234,19 +255,19 @@ export function FadeIn({
   delay?: number;
 }) {
   const opacity = useRef(new Animated.Value(0)).current;
-  const translateY = useRef(new Animated.Value(10)).current;
+  const translateY = useRef(new Animated.Value(8)).current;
 
   useEffect(() => {
     Animated.parallel([
       Animated.timing(opacity, {
         toValue: 1,
-        duration: 520,
+        duration: 420,
         delay,
         useNativeDriver: true,
       }),
       Animated.timing(translateY, {
         toValue: 0,
-        duration: 520,
+        duration: 420,
         delay,
         useNativeDriver: true,
       }),
@@ -260,23 +281,16 @@ export function FadeIn({
   );
 }
 
+/** Back-compat alias */
+export const FilmFrame = FilmStage;
+
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.bg,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.lg,
-  },
-  glowOrb: {
-    position: 'absolute',
-    top: -40,
-    right: -30,
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    backgroundColor: colors.glow,
-    opacity: 0.55,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.md,
   },
   brandWrap: {
     marginBottom: spacing.md,
@@ -284,35 +298,35 @@ const styles = StyleSheet.create({
   brandCn: {
     color: colors.text,
     fontFamily: fonts.displayBold,
-    letterSpacing: 2,
+    letterSpacing: 4,
   },
   brandEn: {
-    marginTop: 2,
+    marginTop: 4,
     color: colors.accent,
     fontFamily: fonts.bodyMedium,
-    fontSize: 13,
-    letterSpacing: 3,
+    fontSize: 12,
+    letterSpacing: 4,
   },
   title: {
     color: colors.text,
     fontFamily: fonts.display,
-    fontSize: 28,
-    lineHeight: 38,
+    fontSize: 30,
+    lineHeight: 40,
     marginBottom: spacing.sm,
   },
   subtitle: {
     color: colors.textSecondary,
     fontFamily: fonts.body,
-    fontSize: 15,
+    fontSize: 16,
     lineHeight: 24,
     marginBottom: spacing.lg,
-    maxWidth: 340,
+    maxWidth: 360,
   },
   muted: {
     color: colors.textMuted,
     fontFamily: fonts.body,
-    fontSize: 13,
-    lineHeight: 20,
+    fontSize: 14,
+    lineHeight: 21,
   },
   sectionLabel: {
     color: colors.textSecondary,
@@ -321,49 +335,50 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
     marginBottom: spacing.sm,
   },
+  stepBar: {
+    flexDirection: 'row',
+    gap: 6,
+    marginBottom: spacing.md,
+  },
+  stepDot: {
+    flex: 1,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: colors.surfaceElevated,
+  },
+  stepDotDone: {
+    backgroundColor: 'rgba(245,196,81,0.35)',
+  },
+  stepDotActive: {
+    backgroundColor: colors.accent,
+  },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: spacing.lg,
+    padding: spacing.md,
     marginBottom: spacing.sm,
   },
   cardQuiet: {
     backgroundColor: 'transparent',
-    borderColor: colors.border,
   },
   cardAccent: {
     backgroundColor: colors.accentSoft,
-    borderColor: 'rgba(232, 160, 92, 0.35)',
+    borderColor: 'rgba(245, 196, 81, 0.4)',
   },
   cardSelected: {
     borderColor: colors.accent,
     backgroundColor: colors.accentSoft,
   },
-  filmFrame: {
-    flexDirection: 'row',
-    backgroundColor: '#05070B',
+  filmStage: {
     borderRadius: radii.lg,
+    overflow: 'hidden',
     borderWidth: 1,
     borderColor: colors.filmEdge,
-    overflow: 'hidden',
     marginBottom: spacing.md,
   },
-  filmSprocketCol: {
-    width: 18,
-    justifyContent: 'space-evenly',
-    alignItems: 'center',
-    backgroundColor: '#0A0D12',
-    paddingVertical: 8,
-  },
-  sprocket: {
-    width: 8,
-    height: 10,
-    borderRadius: 2,
-    backgroundColor: 'rgba(243,237,227,0.12)',
-  },
-  filmStage: {
+  filmStageInner: {
     flex: 1,
     padding: spacing.lg,
     justifyContent: 'space-between',
@@ -406,11 +421,13 @@ const styles = StyleSheet.create({
     borderRadius: radii.sm,
     borderWidth: 1,
     borderColor: colors.borderStrong,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     marginRight: 8,
     marginBottom: 8,
     backgroundColor: colors.surface,
+    minHeight: 40,
+    justifyContent: 'center',
   },
   chipActive: {
     backgroundColor: colors.accentSoft,
@@ -418,7 +435,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     color: colors.textSecondary,
-    fontSize: 13,
+    fontSize: 14,
     fontFamily: fonts.bodyMedium,
   },
   chipTextActive: {
@@ -431,10 +448,11 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: radii.sm,
     color: colors.text,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    fontSize: 15,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+    fontSize: 16,
     fontFamily: fonts.body,
+    minHeight: 48,
   },
   footer: {
     marginTop: 'auto',

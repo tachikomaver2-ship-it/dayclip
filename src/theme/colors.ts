@@ -1,41 +1,39 @@
 /**
- * DayClip visual tokens — "Golden-hour travel film"
- * Dusk indigo base + warm amber accent (sunset on the road).
- * Avoids purple gradients, cream/terracotta, and SaaS card kits.
+ * DayClip tokens — OLED dark + vintage analog gold
+ * Sourced from ui-ux-pro-max (Dark Mode OLED + Vintage Analog),
+ * corrected away from pink/Inter short-video defaults.
  */
 export const colors = {
-  bg: '#070B12',
-  bgElevated: '#0E1520',
-  surface: '#141C28',
-  surfaceElevated: '#1B2533',
-  border: 'rgba(232, 214, 184, 0.10)',
-  borderStrong: 'rgba(232, 214, 184, 0.22)',
-  text: '#F3EDE3',
-  textSecondary: '#B7C0CC',
-  textMuted: '#7A8798',
-  /** Golden hour — primary accent */
-  accent: '#E8A05C',
-  accentSoft: 'rgba(232, 160, 92, 0.14)',
-  accentDeep: '#C47A35',
-  /** Soft sea/sky secondary */
-  sea: '#6AA8A0',
-  seaSoft: 'rgba(106, 168, 160, 0.16)',
-  success: '#6BCB8E',
-  warning: '#E0A23A',
-  danger: '#E06B6B',
-  onAccent: '#1A1208',
-  filmEdge: 'rgba(243, 237, 227, 0.08)',
-  glow: 'rgba(232, 160, 92, 0.28)',
+  bg: '#050505',
+  bgElevated: '#0C0C0C',
+  surface: '#121212',
+  surfaceElevated: '#1A1A1A',
+  border: 'rgba(245, 196, 81, 0.12)',
+  borderStrong: 'rgba(247, 244, 239, 0.18)',
+  text: '#F7F4EF',
+  textSecondary: '#A8A29E',
+  textMuted: '#78716C',
+  accent: '#F5C451',
+  accentSoft: 'rgba(245, 196, 81, 0.14)',
+  accentDeep: '#D4A017',
+  sea: '#3D9B8F',
+  seaSoft: 'rgba(61, 155, 143, 0.16)',
+  success: '#4ADE80',
+  warning: '#FBBF24',
+  danger: '#EF4444',
+  onAccent: '#1C1408',
+  filmEdge: 'rgba(247, 244, 239, 0.08)',
+  glow: 'rgba(245, 196, 81, 0.22)',
 } as const;
 
 export const spacing = {
   xs: 4,
   sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
-  xxl: 32,
-  xxxl: 48,
+  md: 16,
+  lg: 24,
+  xl: 32,
+  xxl: 48,
+  xxxl: 64,
 } as const;
 
 export const radii = {

@@ -6,7 +6,7 @@ import {
   BrandMark,
   Card,
   FadeIn,
-  FilmFrame,
+  FilmStage,
   Muted,
   PrimaryButton,
   Screen,
@@ -21,11 +21,14 @@ export default function HomeScreen() {
   const hasDraft = project.clips.length > 0;
 
   return (
-    <Screen ambient>
+    <Screen>
       <ScrollView
         contentContainerStyle={[
           styles.scroll,
-          { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.xl },
+          {
+            paddingTop: insets.top + spacing.sm,
+            paddingBottom: insets.bottom + spacing.lg,
+          },
         ]}
         showsVerticalScrollIndicator={false}
       >
@@ -33,23 +36,23 @@ export default function HomeScreen() {
           <BrandMark size="lg" />
         </FadeIn>
 
-        <FadeIn delay={80}>
-          <FilmFrame height={240}>
-            <Text style={styles.frameBadge}>竖屏成片 · 9:16</Text>
+        <FadeIn delay={60}>
+          <FilmStage height={300}>
+            <Text style={styles.kicker}>竖屏成片</Text>
             <View>
               <Text style={styles.heroLine}>把一天的碎片</Text>
-              <Text style={styles.heroLineAccent}>自动剪成片</Text>
+              <Text style={styles.heroAccent}>剪成一段旅程</Text>
             </View>
-            <Muted>
-              日期 · 城市 · 画面 · 配乐，一次走完
-            </Muted>
-          </FilmFrame>
+            <Text style={styles.heroSupport}>
+              日期 · 城市 · 画面 · 配乐，一口气完成
+            </Text>
+          </FilmStage>
         </FadeIn>
 
-        <FadeIn delay={140}>
-          <View style={styles.metaRow}>
-            <Text style={styles.metaKey}>订阅</Text>
-            <Text style={styles.metaVal}>
+        <FadeIn delay={120}>
+          <View style={styles.planRow}>
+            <Text style={styles.planLabel}>当前计划</Text>
+            <Text style={styles.planValue}>
               {subscription.plan === 'free'
                 ? `免费 · 导出 ${subscription.exportsUsedThisMonth}/${subscription.exportQuota}`
                 : `Pro · ${subscription.plan}`}
@@ -60,18 +63,18 @@ export default function HomeScreen() {
             <Card tone="accent" onPress={() => router.push('/enrich')}>
               <Text style={styles.draftName}>{project.name}</Text>
               <Muted>
-                {project.clips.length} 段 · {project.musicId ? '已配乐' : '待配乐'}
+                {project.clips.length} 段素材
+                {project.musicId ? ' · 已配乐' : ' · 待配乐'}
               </Muted>
             </Card>
           ) : (
-            <Card tone="quiet">
-              <Text style={styles.draftName}>还没有草稿</Text>
-              <Muted>导入一天的照片或视频，开始自动成片。</Muted>
-            </Card>
+            <View style={styles.emptyHint}>
+              <Muted>还没有草稿。导入照片或视频即可开始。</Muted>
+            </View>
           )}
         </FadeIn>
 
-        <FadeIn delay={200}>
+        <FadeIn delay={180}>
           <View style={styles.actions}>
             <PrimaryButton
               label="新建成片"
@@ -98,42 +101,44 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  scroll: {
-    flexGrow: 1,
-  },
-  frameBadge: {
-    alignSelf: 'flex-start',
+  scroll: { flexGrow: 1 },
+  kicker: {
     color: colors.accent,
     fontFamily: fonts.bodyMedium,
-    fontSize: 12,
-    letterSpacing: 0.4,
+    fontSize: 13,
+    letterSpacing: 1,
   },
   heroLine: {
     color: colors.text,
     fontFamily: fonts.display,
-    fontSize: 26,
-    lineHeight: 36,
-  },
-  heroLineAccent: {
-    color: colors.accent,
-    fontFamily: fonts.displayBold,
     fontSize: 28,
     lineHeight: 38,
-    marginTop: 2,
   },
-  metaRow: {
+  heroAccent: {
+    color: colors.accent,
+    fontFamily: fonts.displayBold,
+    fontSize: 30,
+    lineHeight: 40,
+    marginTop: 4,
+  },
+  heroSupport: {
+    color: colors.textSecondary,
+    fontFamily: fonts.body,
+    fontSize: 15,
+    lineHeight: 22,
+  },
+  planRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: spacing.sm,
-    paddingHorizontal: 2,
   },
-  metaKey: {
+  planLabel: {
     color: colors.textMuted,
     fontFamily: fonts.body,
     fontSize: 13,
   },
-  metaVal: {
+  planValue: {
     color: colors.textSecondary,
     fontFamily: fonts.bodyMedium,
     fontSize: 13,
@@ -141,11 +146,15 @@ const styles = StyleSheet.create({
   draftName: {
     color: colors.text,
     fontFamily: fonts.bodySemi,
-    fontSize: 16,
+    fontSize: 17,
     marginBottom: 4,
   },
+  emptyHint: {
+    paddingVertical: spacing.sm,
+    marginBottom: spacing.sm,
+  },
   actions: {
-    marginTop: spacing.lg,
+    marginTop: spacing.md,
     gap: spacing.sm,
   },
 });

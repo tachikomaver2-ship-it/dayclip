@@ -44,3 +44,4 @@ yarn-error.*
 # DayClip API temp + renders
 server/tmp/
 server/public/renders/
+.agents/skills/ui-ux-pro-max/scripts/tests/
